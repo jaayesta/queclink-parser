@@ -282,6 +282,34 @@
       "4": "Falló la actualización del firmware: el número de serie no coincide"
     }
   },
+  "GTCFU": {
+    "default": "Estado de actualización del CAN100",
+    "updateTypes": {
+      "0": "firmware",
+      "1": "configuración"
+    },
+    "1": {
+      "0": "Actualización del CAN100 confirmada por el equipo",
+      "1": "Actualización del CAN100 detenida: error de baudios, el puerto serial no funciona con el CAN100",
+      "2": "Descarga para el CAN100 rechazada por batería baja o URL incorrecta",
+      "3": "Actualización del CAN100 detenida: hay otra actualización en curso",
+      "4": "Actualización del CAN100 detenida: el chip CAN respondió de forma anormal",
+      "5": "Actualización del CAN100 cancelada por el servidor"
+    },
+    "2": {
+      "0": "Comenzó la descarga para el CAN100",
+      "1": "Descarga para el CAN100 completada",
+      "2": "Falló la descarga para el CAN100"
+    },
+    "3": {
+      "0": "Comenzó la actualización del CAN100",
+      "1": "CAN100 actualizado correctamente",
+      "2": "Falló la actualización del CAN100",
+      "3": "Falló la actualización del CAN100: el número de serie no coincide",
+      "4": "Actualización del CAN100 rechazada por batería baja"
+    }
+  },
+  "GTCVN": "Versión del CAN100: data",
   "GTDTT": "Data transparente del puerto serial",
   "GTMON": "Llamada telefónica completada",
   "GTCID": "ICC de la SIM: data",
@@ -338,6 +366,7 @@
     "GTPDS": "Config: preservar estados",
     "GTUPC": "Actualización OTA",
     "GTUPD": "Actualización de firmware",
+    "GTCFU": "Actualización del CAN100",
     "GTFRI": "Config: reportes de ubicación",
     "GTQRC": "Config: reportes de rastreo",
     "GTFFC": "Config: frecuencia de reporte FRI",

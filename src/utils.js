@@ -2270,6 +2270,30 @@ const getConfigName = report => {
   return fields.slice(4).find(isName)
 }
 
+/*
+  Splits a firmware update code NxT (GTUPD, GTEUD, GTCFU).
+  N is the stage (1 confirmation, 2 download, 3 install), x the Update Type
+  and T the result within the stage. The code is kept as sent; the message
+  is only a description.
+*/
+const getFotaCode = (raw, texts) => {
+  const code = raw !== '' && typeof raw !== 'undefined' ? raw : null
+  const valid = code !== null && /^[1-3][0-9][0-9]$/.test(code)
+  const base = valid ? (texts[code[0]] || {})[code[2]] : null
+  const typeLabel = valid ? texts.updateTypes[code[1]] : null
+  return {
+    code,
+    stage: valid ? parseInt(code[0], 10) : null,
+    updateType: valid ? parseInt(code[1], 10) : null,
+    result: valid ? parseInt(code[2], 10) : null,
+    message: base
+      ? typeLabel
+        ? `${base} (${typeLabel})`
+        : base
+      : `${texts.default}${code !== null ? `: código ${code}` : ''}`
+  }
+}
+
 const getAlarm = (command, report, extra = false) => {
   const messages = langs.es
   if (
@@ -2764,36 +2788,43 @@ const getAlarm = (command, report, extra = false) => {
       GTUPD: Code, Reserved | Download Times, Send Time, Count
       GTEUD: Code, Reserved | Download Times, Identifier Number, 4 Reserved,
              Send Time, Count (Extended Status Report = 1)
-      Code is NxT: N stage (1 confirmation, 2 download, 3 install),
-      x Update Type (0 BB, 1 MCU, 4 BLE), T result within the stage.
-      The code is kept as sent; the message is a description only.
+      x in the code is the Update Type: 0 BB, 1 MCU, 4 BLE.
     */
     const parsedData = report.split(',')
-    const code = parsedData[4] !== '' ? parsedData[4] : null
-    const valid = code !== null && /^[1-3][0-9][0-9]$/.test(code)
-    const stage = valid ? parseInt(code[0], 10) : null
-    const updateType = valid ? parseInt(code[1], 10) : null
-    const result = valid ? parseInt(code[2], 10) : null
-    const fota = messages.GTUPD
-    const base = valid ? (fota[code[0]] || {})[code[2]] : null
-    const typeLabel = valid ? fota.updateTypes[code[1]] : null
+    const fota = getFotaCode(parsedData[4], messages.GTUPD)
     return {
       type: command,
-      code,
-      stage,
-      updateType,
-      result,
+      ...fota,
       downloadTimes:
-        stage === 2 && parsedData[5] !== ''
+        fota.stage === 2 && parsedData[5] !== ''
           ? parseInt(parsedData[5], 10)
           : null,
       identifier:
-        command === 'GTEUD' && parsedData[6] !== '' ? parsedData[6] : null,
-      message: base
-        ? typeLabel
-          ? `${base} (${typeLabel})`
-          : base
-        : `${fota.default}${code !== null ? `: código ${code}` : ''}`
+        command === 'GTEUD' && parsedData[6] !== '' ? parsedData[6] : null
+    }
+  } else if (command === 'GTCFU') {
+    /*
+      CAN100 FOTA status, reply to AT+GTCFU.
+      Code, New Version (optional, sent on 3x1), Send Time, Count
+      x in the code is the Update Type: 0 CAN100 firmware, 1 CAN100 config.
+      The meanings of the codes differ from GTUPD.
+    */
+    const parsedData = report.split(',')
+    return {
+      type: command,
+      ...getFotaCode(parsedData[4], messages.GTCFU),
+      newVersion: parsedData[5] !== '' ? parsedData[5] : null
+    }
+  } else if (command === 'GTCVN') {
+    // CAN100 software version, reply to AT+GTRTO CVN
+    const canVersion = report.split(',')[4]
+    return {
+      type: command,
+      canVersion: canVersion !== '' ? canVersion : null,
+      message:
+        canVersion !== ''
+          ? messages[command].replace('data', canVersion)
+          : messages[command].replace(': data', '')
     }
   } else if (command === 'GTSCS') {
     /*

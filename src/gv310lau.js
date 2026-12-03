@@ -3230,8 +3230,14 @@ const parse = raw => {
       odometer: null,
       hourmeter: null
     })
-  } else if (command[1] === 'GTUPD' || command[1] === 'GTEUD') {
-    // Firmware update (FOTA) status. No GNSS data: datetime is the send time
+  } else if (
+    command[1] === 'GTUPD' ||
+    command[1] === 'GTEUD' ||
+    command[1] === 'GTCFU' ||
+    command[1] === 'GTCVN'
+  ) {
+    // Firmware update (FOTA) status and CAN100 version. No GNSS data:
+    // datetime is the send time
     data = Object.assign(data, {
       alarm: utils.getAlarm(command[1], raw.toString()),
       loc: null,

@@ -1373,6 +1373,70 @@ describe('queclink-parzer', () => {
     })
   })
 
+  describe('CAN100 update and version (GTCFU / GTCVN)', () => {
+    it('should parse GTCFU upgrade success with new version on GV310LAU', () => {
+      const raw =
+        '+RESP:GTCFU,6E1203,862170011507322,GV310LAU,301,2.2.3b,20140723021417,0014$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.device).to.eql('Queclink-GV310LAU')
+      expect(data.history).to.eql(false)
+      expect(data.alarm).to.eql({
+        type: 'GTCFU',
+        code: '301',
+        stage: 3,
+        updateType: 0,
+        result: 1,
+        message: 'CAN100 actualizado correctamente (firmware)',
+        newVersion: '2.2.3b'
+      })
+      expect(data.loc).to.eql(null)
+      expect(data.datetime).to.eql(new Date('2014-07-23T02:14:17Z'))
+    })
+
+    it('should parse GTCFU with GTCFU texts, not GTUPD ones, on GV58LAU', () => {
+      const raw =
+        '+BUFF:GTCFU,8020040803,866314060873492,GV58LAU,114,,20250317032357,0097$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.device).to.eql('Queclink-GV58LAU')
+      expect(data.history).to.eql(true)
+      expect(data.alarm.code).to.eql('114')
+      expect(data.alarm.updateType).to.eql(1)
+      expect(data.alarm.newVersion).to.eql(null)
+      expect(data.alarm.message).to.eql(
+        'Actualización del CAN100 detenida: el chip CAN respondió de forma anormal (configuración)'
+      )
+    })
+
+    it('should parse GTCVN on GV310LAU', () => {
+      const raw =
+        '+RESP:GTCVN,6E1203,869158008709145,GV310LAU,2.2.1d,,,,,20150323013841,2166$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.alarm).to.eql({
+        type: 'GTCVN',
+        canVersion: '2.2.1d',
+        message: 'Versión del CAN100: 2.2.1d'
+      })
+      expect(data.datetime).to.eql(new Date('2015-03-23T01:38:41Z'))
+    })
+
+    it('should parse GTCVN on GV58LAU', () => {
+      const raw =
+        '+RESP:GTCVN,8020040803,866314060000187,GV58LAU-2,2.3.12,,,,,20231208112028,A1BC$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.device).to.eql('Queclink-GV58LAU')
+      expect(data.alarm.canVersion).to.eql('2.3.12')
+    })
+
+    it('should parse the +ACK:GTCFU with its serial', () => {
+      const raw =
+        '+ACK:GTCFU,8020040803,866314060873492,GV58LAU,00A1,20250317032357,0098$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.rawCommand).to.eql('GTCFU')
+      expect(data.serial).to.eql(161)
+      expect(data.message).to.eql('Actualización del CAN100')
+    })
+  })
+
   describe('self calibration status (GTSCS)', () => {
     it('should return calibration matrix on GV310LAU when calibrated', () => {
       const raw =
