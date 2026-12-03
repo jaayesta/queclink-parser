@@ -257,6 +257,31 @@
     "1": "Autocalibración del acelerómetro no realizada",
     "2": "Acelerómetro calibrado"
   },
+  "GTUPD": {
+    "default": "Estado de actualización de firmware",
+    "updateTypes": {
+      "1": "MCU",
+      "4": "BLE"
+    },
+    "1": {
+      "0": "Actualización de firmware confirmada por el equipo",
+      "1": "El equipo rechazó la actualización de firmware",
+      "2": "Actualización de firmware cancelada por el servidor o URL incorrecta",
+      "3": "El equipo rechazó la actualización de firmware por alimentación o batería insuficiente"
+    },
+    "2": {
+      "0": "Comenzó la descarga del firmware",
+      "1": "Firmware descargado correctamente",
+      "2": "Falló la descarga del firmware"
+    },
+    "3": {
+      "0": "Comenzó la instalación del firmware",
+      "1": "Firmware actualizado correctamente",
+      "2": "Falló la instalación del firmware",
+      "3": "La instalación del firmware no comenzó por batería baja",
+      "4": "Falló la actualización del firmware: el número de serie no coincide"
+    }
+  },
   "GTDTT": "Data transparente del puerto serial",
   "GTMON": "Llamada telefónica completada",
   "GTCID": "ICC de la SIM: data",
@@ -312,6 +337,7 @@
     "GTOWH": "Config: horario laboral",
     "GTPDS": "Config: preservar estados",
     "GTUPC": "Actualización OTA",
+    "GTUPD": "Actualización de firmware",
     "GTFRI": "Config: reportes de ubicación",
     "GTQRC": "Config: reportes de rastreo",
     "GTFFC": "Config: frecuencia de reporte FRI",

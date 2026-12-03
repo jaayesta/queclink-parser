@@ -3496,6 +3496,16 @@ const parse = raw => {
           : null,
       hourmeter: null
     })
+  } else if (command[1] === 'GTUPD' || command[1] === 'GTEUD') {
+    // Firmware update (FOTA) status. No GNSS data: datetime is the send time
+    data = Object.assign(data, {
+      alarm: utils.getAlarm(command[1], raw.toString()),
+      loc: null,
+      speed: null,
+      gpsStatus: null,
+      hdop: null,
+      datetime: data.sentTime
+    })
   } else if (command[1] === 'GTSCS') {
     // Self calibration status of the 3-axis sensor (reply to AT+GTRTO SCS)
     // It has no GNSS data, so datetime is the send time

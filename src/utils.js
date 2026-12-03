@@ -2758,6 +2758,43 @@ const getAlarm = (command, report, extra = false) => {
           ? messages[command].replace('data', report)
           : messages[command].replace('data', '-')
     }
+  } else if (command === 'GTUPD' || command === 'GTEUD') {
+    /*
+      Firmware update (FOTA) status, reply to AT+GTUPD.
+      GTUPD: Code, Reserved | Download Times, Send Time, Count
+      GTEUD: Code, Reserved | Download Times, Identifier Number, 4 Reserved,
+             Send Time, Count (Extended Status Report = 1)
+      Code is NxT: N stage (1 confirmation, 2 download, 3 install),
+      x Update Type (0 BB, 1 MCU, 4 BLE), T result within the stage.
+      The code is kept as sent; the message is a description only.
+    */
+    const parsedData = report.split(',')
+    const code = parsedData[4] !== '' ? parsedData[4] : null
+    const valid = code !== null && /^[1-3][0-9][0-9]$/.test(code)
+    const stage = valid ? parseInt(code[0], 10) : null
+    const updateType = valid ? parseInt(code[1], 10) : null
+    const result = valid ? parseInt(code[2], 10) : null
+    const fota = messages.GTUPD
+    const base = valid ? (fota[code[0]] || {})[code[2]] : null
+    const typeLabel = valid ? fota.updateTypes[code[1]] : null
+    return {
+      type: command,
+      code,
+      stage,
+      updateType,
+      result,
+      downloadTimes:
+        stage === 2 && parsedData[5] !== ''
+          ? parseInt(parsedData[5], 10)
+          : null,
+      identifier:
+        command === 'GTEUD' && parsedData[6] !== '' ? parsedData[6] : null,
+      message: base
+        ? typeLabel
+          ? `${base} (${typeLabel})`
+          : base
+        : `${fota.default}${code !== null ? `: código ${code}` : ''}`
+    }
   } else if (command === 'GTSCS') {
     /*
       calibrationStatus:

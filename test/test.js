@@ -1273,6 +1273,106 @@ describe('queclink-parzer', () => {
     })
   })
 
+  describe('firmware update status (GTUPD / GTEUD)', () => {
+    it('should parse GTUPD install success on GV58LAU', () => {
+      const raw =
+        '+RESP:GTUPD,8020040803,866775051515021,gv58lau,301,,20221101172249,EEA9$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.device).to.eql('Queclink-GV58LAU')
+      expect(data.raw).to.eql(raw)
+      expect(data.history).to.eql(false)
+      expect(data.alarm).to.eql({
+        type: 'GTUPD',
+        code: '301',
+        stage: 3,
+        updateType: 0,
+        result: 1,
+        downloadTimes: null,
+        identifier: null,
+        message: 'Firmware actualizado correctamente'
+      })
+      expect(data.loc).to.eql(null)
+      expect(data.datetime).to.eql(new Date('2022-11-01T17:22:49Z'))
+      expect(data.serialId).to.eql(0xeea9)
+    })
+
+    it('should parse GTUPD download with download times on GV310LAU', () => {
+      const raw =
+        '+BUFF:GTUPD,6E1203,135790246811220,GV310LAU,212,3,20090101000000,11F0$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.device).to.eql('Queclink-GV310LAU')
+      expect(data.history).to.eql(true)
+      expect(data.alarm.type).to.eql('GTUPD')
+      expect(data.alarm.stage).to.eql(2)
+      expect(data.alarm.updateType).to.eql(1)
+      expect(data.alarm.result).to.eql(2)
+      expect(data.alarm.downloadTimes).to.eql(3)
+      expect(data.alarm.message).to.eql('Falló la descarga del firmware (MCU)')
+    })
+
+    it('should parse GTEUD keeping the identifier leading zeros on GV58LAU', () => {
+      const raw =
+        '+RESP:GTEUD,8020040803,866314060268081,GV58LAU,102,,000004D2,,,,,20250320091026,0593$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.device).to.eql('Queclink-GV58LAU')
+      expect(data.alarm).to.eql({
+        type: 'GTEUD',
+        code: '102',
+        stage: 1,
+        updateType: 0,
+        result: 2,
+        downloadTimes: null,
+        identifier: '000004D2',
+        message:
+          'Actualización de firmware cancelada por el servidor o URL incorrecta'
+      })
+      expect(data.datetime).to.eql(new Date('2025-03-20T09:10:26Z'))
+    })
+
+    it('should parse GTEUD serial mismatch on GV57CG', () => {
+      const raw =
+        '+RESP:GTEUD,8020060402,135790246811220,GV57CG,304,,00000000,,,,,20090101000000,11F0$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.device).to.eql('Queclink-GV57CG')
+      expect(data.alarm.code).to.eql('304')
+      expect(data.alarm.identifier).to.eql('00000000')
+      expect(data.alarm.message).to.eql(
+        'Falló la actualización del firmware: el número de serie no coincide'
+      )
+    })
+
+    it('should parse GTEUD download start on GV30CAU', () => {
+      const raw =
+        '+RESP:GTEUD,8020210302,866314060268081,GV30CAU,200,1,0000ABCD,,,,,20261203120000,0001$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.device).to.eql('Queclink-GV30CAU')
+      expect(data.alarm.type).to.eql('GTEUD')
+      expect(data.alarm.downloadTimes).to.eql(1)
+      expect(data.alarm.identifier).to.eql('0000ABCD')
+      expect(data.alarm.message).to.eql('Comenzó la descarga del firmware')
+    })
+
+    it('should keep an unknown code as sent', () => {
+      const raw =
+        '+RESP:GTUPD,8020040803,866775051515021,GV58LAU,309,,20221101172249,EEA9$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.alarm.code).to.eql('309')
+      expect(data.alarm.message).to.eql(
+        'Estado de actualización de firmware: código 309'
+      )
+    })
+
+    it('should parse the +ACK:GTUPD with its serial', () => {
+      const raw =
+        '+ACK:GTUPD,8020040803,866775051515021,GV58LAU,0001,20221101172249,EEA9$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.type).to.eql('ok')
+      expect(data.rawCommand).to.eql('GTUPD')
+      expect(data.serial).to.eql(1)
+      expect(data.message).to.eql('Actualización de firmware')
+    })
+  })
+
   describe('self calibration status (GTSCS)', () => {
     it('should return calibration matrix on GV310LAU when calibrated', () => {
       const raw =

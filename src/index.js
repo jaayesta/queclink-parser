@@ -199,7 +199,7 @@ const getAckCommand = (raw, lang) => {
         ? utils.parseDate(parsedData[parsedData.length - 2])
         : null,
     message: isGT
-      ? messages['+ACK'][command[1]]
+      ? messages['+ACK'][command[1]] || messages.default
       : messages['+ACK'][`GT${command[1]}`] || messages.default
   }
 
