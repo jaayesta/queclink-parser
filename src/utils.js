@@ -422,12 +422,15 @@ const getDevice = raw => {
 const getProtocolVersion = protocol => {
   let deviceType
   let deviceVersion
+  // 4 hex characters of the version (major, minor). GL533CG has none
+  let versionHex = null
   if (
     ['802004', '802006', '802021', '80201C'].includes(protocol.substring(0, 6))
   ) {
     deviceType = Object.hasOwn(devices, protocol.substring(0, 6))
       ? devices[protocol.substring(0, 6)]
       : null
+    versionHex = protocol.substring(6, 10)
     deviceVersion = `${parseInt(protocol.substring(6, 8), 16)}.${parseInt(
       protocol.substring(8, 10),
       16
@@ -441,16 +444,28 @@ const getProtocolVersion = protocol => {
     deviceType = Object.hasOwn(devices, protocol.substring(0, 2))
       ? devices[protocol.substring(0, 2)]
       : null
+    versionHex = protocol.substring(2, 6)
     deviceVersion = `${parseInt(protocol.substring(2, 4), 16)}.${parseInt(
       protocol.substring(4, 6),
       16
     )}`
   }
-  return {
+  const result = {
     raw: protocol,
     deviceType,
     version: deviceVersion
   }
+  if (versionHex !== null) {
+    /*
+      `version` is kept as it was ('13.2' for 0D02). major, minor and name
+      follow the Queclink rule, 2 digits for the minor: 0D02 is '13.02'.
+    */
+    const hexVersion = getHexVersion(versionHex)
+    result.major = hexVersion ? hexVersion.major : null
+    result.minor = hexVersion ? hexVersion.minor : null
+    result.name = hexVersion ? hexVersion.name : null
+  }
+  return result
 }
 /*
   Gets the software/hardware version

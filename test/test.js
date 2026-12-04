@@ -1613,6 +1613,52 @@ describe('queclink-parzer', () => {
     })
   })
 
+  describe('protocol version (header)', () => {
+    it('should add major, minor and name keeping version', () => {
+      expect(utils.getProtocolVersion('6E0D02')).to.eql({
+        raw: '6E0D02',
+        deviceType: 'GV310LAU',
+        version: '13.2',
+        major: 13,
+        minor: 2,
+        name: '13.02'
+      })
+      expect(utils.getProtocolVersion('6E0D14').name).to.eql('13.20')
+      expect(utils.getProtocolVersion('6E0E00').name).to.eql('14.00')
+      expect(utils.getProtocolVersion('410101').name).to.eql('1.01')
+      expect(utils.getProtocolVersion('8020040803')).to.eql({
+        raw: '8020040803',
+        deviceType: 'GV58LAU',
+        version: '8.3',
+        major: 8,
+        minor: 3,
+        name: '8.03'
+      })
+    })
+
+    it('should expose it on parsed messages', () => {
+      const data = queclink.parse(
+        Buffer.from(
+          '+RESP:GTCVN,6E0E00,868589061097682,,,,,,,20261204114322,945A$'
+        )
+      )
+      expect(data.protocolVersion).to.eql({
+        raw: '6E0E00',
+        deviceType: 'GV310LAU',
+        version: '14.0',
+        major: 14,
+        minor: 0,
+        name: '14.00'
+      })
+    })
+
+    it('should leave GL533CG without major, minor and name', () => {
+      const version = utils.getProtocolVersion('C3010005')
+      expect(version).to.not.have.property('name')
+      expect(version).to.not.have.property('major')
+    })
+  })
+
   describe('device versions (GTVER / GTATI)', () => {
     it('should convert 4 hex characters versions', () => {
       expect(utils.getHexVersion('0A0A')).to.eql({
