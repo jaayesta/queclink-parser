@@ -1,3 +1,13 @@
+#### 1.9.44 (2026-12-04)
+
+##### Bug Fixes
+
+* **gv300w:**  GTVER lee la versión del MCU, como en el GV75W. ([511dd999](https://github.com/jaayesta/queclink-parser/commit/511dd99935cb73b632971e79f1ac2443e1ad7c58))
+
+##### Tests
+
+* **versiones:**  tramas reales de GTATI (GV310LAU, GV58LAU) y GTVER (GV75W, GV300W). ([171b87ec](https://github.com/jaayesta/queclink-parser/commit/171b87ec074be7d82cc405366664a42e12ba3f15))
+
 #### 1.9.43 (2026-12-04)
 
 ##### Chores
