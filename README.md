@@ -72,6 +72,13 @@ console.log(data);
 */
 ```
 
+## Deprecations
+
+- `alarm.firmware.value` and `alarm.hardware.value` of `GTVER` are deprecated.
+  They turn the hex version into a float and lose information (`0A01` and
+  `0A0A` both give `10.1`). Use `raw`, `major`, `minor` and `name` instead
+  (`0A0A` gives `name: '10.10'`, `0A01` gives `name: '10.01'`).
+
 ## License
 
 [MIT](https://tldrlegal.com/license/mit-license)

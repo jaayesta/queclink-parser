@@ -1979,6 +1979,16 @@ const parse = raw => {
       odometer: null,
       hourmeter: null
     })
+  } else if (command[1] === 'GTATI') {
+    // Version information (reply to AT+GTRTO 1C). No GNSS data
+    data = Object.assign(data, {
+      alarm: utils.getAlarm(command[1], raw.toString()),
+      loc: null,
+      speed: null,
+      gpsStatus: null,
+      hdop: null,
+      datetime: data.sentTime
+    })
   } else if (command[1] === 'GTVER') {
     data = Object.assign(data, {
       alarm: utils.getAlarm(

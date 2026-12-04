@@ -464,6 +464,82 @@ const getVersion = hexVersion => {
   return `${X}.${Y}`
 }
 
+const pad2 = n => n.toString().padStart(2, '0')
+
+/*
+  Queclink version of 4 hex characters: 2 for major and 2 for minor, as in
+  "0101 means 1.01" and "010A means 1.10". Empty gives null; anything that
+  is not 4 hex characters keeps raw and leaves the rest null.
+*/
+const getHexVersion = raw => {
+  if (raw === '' || raw === null || typeof raw === 'undefined') return null
+  if (!/^[0-9A-Fa-f]{4}$/.test(raw)) {
+    return { raw, major: null, minor: null, name: null }
+  }
+  const major = parseInt(raw.substring(0, 2), 16)
+  const minor = parseInt(raw.substring(2, 4), 16)
+  return { raw, major, minor, name: `${major}.${pad2(minor)}` }
+}
+
+/*
+  Device firmware version. With 6 hex characters it carries the branch:
+  branch, major and minor, as in "000101 means R00A01V01" (each part in
+  decimal). With 4 characters it is read as getHexVersion, without branch.
+*/
+const getFirmwareName = raw => {
+  if (raw === '' || raw === null || typeof raw === 'undefined') return null
+  if (/^[0-9A-Fa-f]{6}$/.test(raw)) {
+    const [branch, major, minor] = [0, 2, 4].map(i =>
+      parseInt(raw.substring(i, i + 2), 16)
+    )
+    return `R${pad2(branch)}A${pad2(major)}V${pad2(minor)}`
+  }
+  const version = getHexVersion(raw)
+  return version.name
+}
+
+/*
+  Fields of +RESP:GTATI, in the order they come in the message, with the
+  ATI Mask bit that enables each one (AT+GTRTO 1C). GV310LAU, GV58LAU and
+  GV57CG share the order; a model only sends the items it supports.
+*/
+const atiFields = [
+  { bit: 0, key: 'firmwareVersion' },
+  { bit: 12, key: 'hardwareVersion', version: true },
+  { bit: 4, key: 'btFirmwareVersion', version: true },
+  { bit: 5, key: 'btBootVersion', version: true },
+  { bit: 8, key: 'mcuVersion', version: true },
+  { bit: 9, key: 'mcuBootVersion', version: true },
+  { bit: 18, key: 'flashId' },
+  { bit: 19, key: 'sensorId' },
+  { bit: 20, key: 'modemImei' }
+]
+
+/*
+  Parses +RESP:GTATI: ATI Mask, the fields it enables, Send Time, Count.
+*/
+const getAti = parsedData => {
+  const atiMask = parsedData[4] !== '' ? parsedData[4] : null
+  const mask = atiMask !== null ? parseInt(atiMask, 16) : 0
+  const ati = { atiMask }
+  let index = 5
+  atiFields.forEach(field => {
+    if (Math.floor(mask / 2 ** field.bit) % 2 === 1) {
+      const value = parsedData[index]
+      index += 1
+      ati[field.key] = field.version
+        ? getHexVersion(value)
+        : value !== '' && typeof value !== 'undefined'
+          ? value
+          : null
+    } else {
+      ati[field.key] = null
+    }
+  })
+  ati.firmwareName = getFirmwareName(ati.firmwareVersion)
+  return ati
+}
+
 /*
   Checks if the location has a valid gps position
 */
@@ -2905,6 +2981,21 @@ const getAlarm = (command, report, extra = false) => {
       serialNumber: serial !== '' ? parseInt(serial, 16) : null,
       message: messages[command][type]
     }
+  } else if (command === 'GTATI' && typeof report === 'string') {
+    const ati = getAti(report.split(','))
+    const parts = []
+    if (ati.firmwareName) parts.push(`FW: ${ati.firmwareName}`)
+    if (ati.hardwareVersion && ati.hardwareVersion.name) {
+      parts.push(`HW: ${ati.hardwareVersion.name}`)
+    }
+    return {
+      type: command,
+      status: 'CONFIG',
+      ...ati,
+      message: parts.length
+        ? `${messages[command]}: ${parts.join(' - ')}`
+        : messages[command]
+    }
   } else if (command === 'GTCSQ' || command === 'GTATI') {
     return {
       type: command,
@@ -2912,24 +3003,33 @@ const getAlarm = (command, report, extra = false) => {
       message: report
     }
   } else if (command === 'GTVER') {
-    return {
+    /*
+      report: [Software Version, Hardware Version, MCU Version (GV75W)].
+      `value` is kept for current consumers but it is deprecated: it loses
+      information (0A01 and 0A0A both give 10.1). Use raw, major, minor, name.
+    */
+    const withValue = raw => {
+      const version = getHexVersion(raw)
+      return version ? { ...version, value: parseFloat(getVersion(raw)) } : null
+    }
+    const firmware = withValue(report[0])
+    const hardware = withValue(report[1])
+    const alarm = {
       type: command,
       status: 'CONFIG',
-      firmware:
-        report[0] !== ''
-          ? { raw: report[0], value: parseFloat(getVersion(report[0])) }
-          : null,
-      hardware:
-        report[1] !== ''
-          ? { raw: report[1], value: parseFloat(getVersion(report[1])) }
-          : null,
+      firmware,
+      hardware,
       message:
-        report[0] !== '' && report[1] !== ''
+        firmware && hardware
           ? messages[command]
-              .replace('data0', getVersion(report[0]))
-              .replace('data1', getVersion(report[1]))
+              .replace('data0', firmware.name || firmware.raw)
+              .replace('data1', hardware.name || hardware.raw)
           : 'Datos de versión incompletos'
     }
+    if (report.length > 2) {
+      alarm.mcu = getHexVersion(report[2])
+    }
+    return alarm
   } else if (command === 'GTBCS') {
     return { type: 'Bluetooth_Connected', message: messages[command] }
   } else if (command === 'GTBDS') {
@@ -3398,6 +3498,8 @@ const getCrashPacket = (command, parsedData) => {
 }
 
 module.exports = {
+  getHexVersion,
+  getFirmwareName,
   crashPackets,
   isCrashPacket,
   getCrashPacket,

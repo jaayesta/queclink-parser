@@ -1598,6 +1598,150 @@ describe('queclink-parzer', () => {
     })
   })
 
+  describe('device versions (GTVER / GTATI)', () => {
+    it('should convert 4 hex characters versions', () => {
+      expect(utils.getHexVersion('0A0A')).to.eql({
+        raw: '0A0A',
+        major: 10,
+        minor: 10,
+        name: '10.10'
+      })
+      expect(utils.getHexVersion('0A01').name).to.eql('10.01')
+      expect(utils.getHexVersion('010A').name).to.eql('1.10')
+      expect(utils.getHexVersion('0106').name).to.eql('1.06')
+      expect(utils.getHexVersion('')).to.eql(null)
+      expect(utils.getHexVersion('10A01')).to.eql({
+        raw: '10A01',
+        major: null,
+        minor: null,
+        name: null
+      })
+    })
+
+    it('should name firmwares with and without branch', () => {
+      expect(utils.getFirmwareName('000101')).to.eql('R00A01V01')
+      expect(utils.getFirmwareName('021109')).to.eql('R02A17V09')
+      expect(utils.getFirmwareName('080F')).to.eql('8.15')
+      expect(utils.getFirmwareName('')).to.eql(null)
+    })
+
+    it('should parse GTVER on GV75W with MCU version', () => {
+      const data = queclink.parse(
+        Buffer.from(
+          '+RESP:GTVER,410101,863835020303983,,GV75W,0106,0101,0100,20160407094253,0628$'
+        )
+      )
+      expect(data.device).to.eql('Queclink-GV75W')
+      expect(data.alarm).to.eql({
+        type: 'GTVER',
+        status: 'CONFIG',
+        firmware: { raw: '0106', major: 1, minor: 6, name: '1.06', value: 1.6 },
+        hardware: { raw: '0101', major: 1, minor: 1, name: '1.01', value: 1.1 },
+        mcu: { raw: '0100', major: 1, minor: 0, name: '1.00' },
+        message: 'FW: 1.06 - HW: 1.01'
+      })
+    })
+
+    it('should parse GTVER on GV300W (format not confirmed: same as GV75W without MCU)', () => {
+      const data = queclink.parse(
+        Buffer.from(
+          '+RESP:GTVER,270802,862170013895931,,GV300W,0A0A,0101,20160407094253,0628$'
+        )
+      )
+      expect(data.device).to.eql('Queclink-GV300W')
+      expect(data.alarm.firmware).to.eql({
+        raw: '0A0A',
+        major: 10,
+        minor: 10,
+        name: '10.10',
+        value: 10.1
+      })
+      expect(data.alarm.hardware.name).to.eql('1.01')
+      expect(data.alarm.mcu).to.eql(undefined)
+    })
+
+    it('should keep the deprecated value on GTVER of newer models', () => {
+      const data = queclink.parse(
+        Buffer.from(
+          '+RESP:GTVER,6E1203,862170013895931,,GV310LAU,0A01,0101,20160407094253,0628$'
+        )
+      )
+      expect(data.alarm.firmware).to.eql({
+        raw: '0A01',
+        major: 10,
+        minor: 1,
+        name: '10.01',
+        value: 10.1
+      })
+      expect(data.alarm.message).to.eql('FW: 10.01 - HW: 1.01')
+    })
+
+    it('should parse GTATI on GV310LAU (protocol example)', () => {
+      const data = queclink.parse(
+        Buffer.from(
+          '+RESP:GTATI,6E1203,866314060228424,GV310LAU,001C1331,0313,0103,0300,0103,0110,0104,EFBA,44,866314060228424,20230713204319,056D$'
+        )
+      )
+      expect(data.device).to.eql('Queclink-GV310LAU')
+      expect(data.datetime).to.eql(new Date('2023-07-13T20:43:19Z'))
+      expect(data.alarm).to.eql({
+        type: 'GTATI',
+        status: 'CONFIG',
+        atiMask: '001C1331',
+        firmwareVersion: '0313',
+        firmwareName: '3.19',
+        hardwareVersion: { raw: '0103', major: 1, minor: 3, name: '1.03' },
+        btFirmwareVersion: { raw: '0300', major: 3, minor: 0, name: '3.00' },
+        btBootVersion: { raw: '0103', major: 1, minor: 3, name: '1.03' },
+        mcuVersion: { raw: '0110', major: 1, minor: 16, name: '1.16' },
+        mcuBootVersion: { raw: '0104', major: 1, minor: 4, name: '1.04' },
+        flashId: 'EFBA',
+        sensorId: '44',
+        modemImei: '866314060228424',
+        message: 'Versiones del equipo: FW: 3.19 - HW: 1.03'
+      })
+    })
+
+    it('should parse GTATI on GV58LAU (protocol example)', () => {
+      const data = queclink.parse(
+        Buffer.from(
+          '+RESP:GTATI,8020040803,866314060268081,GV58LAU-A07,001C1031,080F,0101,0402,0104,EFBA,44,866314060268081,20230713204319,056D$'
+        )
+      )
+      expect(data.device).to.eql('Queclink-GV58LAU')
+      expect(data.alarm.firmwareName).to.eql('8.15')
+      expect(data.alarm.btFirmwareVersion.name).to.eql('4.02')
+      expect(data.alarm.mcuVersion).to.eql(null)
+      expect(data.alarm.mcuBootVersion).to.eql(null)
+      expect(data.alarm.modemImei).to.eql('866314060268081')
+    })
+
+    it('should parse GTATI on GV57CG (protocol example)', () => {
+      const data = queclink.parse(
+        Buffer.from(
+          '+RESP:GTATI,8020060402,867488060596284,GV57CG,00181001,010D,0101,A4,867488060596284,20230524052217,0297$'
+        )
+      )
+      expect(data.device).to.eql('Queclink-GV57CG')
+      expect(data.alarm.firmwareName).to.eql('1.13')
+      expect(data.alarm.hardwareVersion.name).to.eql('1.01')
+      expect(data.alarm.btFirmwareVersion).to.eql(null)
+      expect(data.alarm.flashId).to.eql(null)
+      expect(data.alarm.sensorId).to.eql('A4')
+    })
+
+    it('should name a firmware with branch on GTATI', () => {
+      const data = queclink.parse(
+        Buffer.from(
+          '+RESP:GTATI,6E1203,866314060228424,GV310LAU,00001001,021109,0104,20230713204319,056D$'
+        )
+      )
+      expect(data.alarm.firmwareVersion).to.eql('021109')
+      expect(data.alarm.firmwareName).to.eql('R02A17V09')
+      expect(data.alarm.hardwareVersion.name).to.eql('1.04')
+    })
+  })
+
   describe('self calibration status (GTSCS)', () => {
     it('should return calibration matrix on GV310LAU when calibrated', () => {
       const raw =

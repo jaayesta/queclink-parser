@@ -1591,6 +1591,11 @@ const parse = raw => {
       odometer: null,
       hourmeter: null
     })
+  } else if (command[1] === 'GTVER') {
+    // Device Type, Software Version, Hardware Version
+    data = Object.assign(data, {
+      alarm: utils.getAlarm(command[1], [parsedData[5], parsedData[6]])
+    })
   } else {
     data = Object.assign(data, {
       alarm: utils.getAlarm(command[1], raw.toString())

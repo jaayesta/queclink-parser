@@ -326,6 +326,7 @@
   "GTCID": "ICC de la SIM: data",
   "GTCSQ": "Nivel de señal GSM: data%",
   "GTVER": "FW: data0 - HW: data1",
+  "GTATI": "Versiones del equipo",
   "GTBCS": "Accesorio bluetooth conectado",
   "GTBDS": "Accesorio bluetooth desconectado",
   "GTBAA": {
