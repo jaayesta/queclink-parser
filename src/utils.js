@@ -2826,6 +2826,38 @@ const getAlarm = (command, report, extra = false) => {
           ? messages[command].replace('data', canVersion)
           : messages[command].replace(': data', '')
     }
+  } else if (command === 'GTCSN') {
+    // CAN100 serial number, reply to AT+GTRTO CSN. Kept as sent (string)
+    const canSerial = report.split(',')[4]
+    return {
+      type: command,
+      canSerial: canSerial !== '' ? canSerial : null,
+      message:
+        canSerial !== ''
+          ? messages[command].replace('data', canSerial)
+          : messages[command].replace(': data', '')
+    }
+  } else if (command === 'GTCML') {
+    /*
+      CAN100 synchronized car model, reply to AT+GTRTO CML.
+      Car Model ID, Car Name, Sync Status, 2 Reserved, Send Time, Count.
+      Car Name is free ASCII, so it is read between the fixed fields from both
+      ends in case it carries commas. When it is "sync", the id is the class
+      chosen by the auto synchronization, not a Queclink car model id.
+    */
+    const parsedData = report.split(',')
+    const n = parsedData.length
+    const modelId = parsedData[4]
+    const modelName = parsedData.slice(5, n - 5).join(',')
+    const syncStatus = parsedData[n - 5]
+    return {
+      type: command,
+      modelId: modelId !== '' ? parseInt(modelId, 10) : null,
+      modelName: modelName !== '' ? modelName : null,
+      isClass: modelName.trim().toLowerCase() === 'sync',
+      syncStatus: syncStatus !== '' ? parseInt(syncStatus, 10) : null,
+      message: messages[command][syncStatus] || messages[command].default
+    }
   } else if (command === 'GTSCS') {
     /*
       calibrationStatus:

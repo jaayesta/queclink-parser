@@ -310,6 +310,14 @@
     }
   },
   "GTCVN": "Versión del CAN100: data",
+  "GTCSN": "Número de serie del CAN100: data",
+  "GTCML": {
+    "default": "Modelo de vehículo del CAN100",
+    "1": "CAN100 sincronizado con el vehículo",
+    "2": "El CAN100 no está bien conectado al bus CAN",
+    "3": "El firmware del CAN100 no soporta este vehículo",
+    "4": "El CAN100 no responde"
+  },
   "GTDTT": "Data transparente del puerto serial",
   "GTMON": "Llamada telefónica completada",
   "GTCID": "ICC de la SIM: data",

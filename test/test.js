@@ -1427,6 +1427,74 @@ describe('queclink-parzer', () => {
       expect(data.alarm.canVersion).to.eql('2.3.12')
     })
 
+    it('should parse GTCSN keeping the serial as a string', () => {
+      const raw =
+        '+RESP:GTCSN,6E1203,865585040277810,GV310LAU,0021000540,,,,,20200519065758,18EE$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.device).to.eql('Queclink-GV310LAU')
+      expect(data.alarm).to.eql({
+        type: 'GTCSN',
+        canSerial: '0021000540',
+        message: 'Número de serie del CAN100: 0021000540'
+      })
+      expect(data.datetime).to.eql(new Date('2020-05-19T06:57:58Z'))
+    })
+
+    it('should parse GTCSN on GV58LAU', () => {
+      const raw =
+        '+RESP:GTCSN,8020040803,866314060000187,GV58LAU-2,2100779,,,,,20231208112146,A1C5$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.device).to.eql('Queclink-GV58LAU')
+      expect(data.alarm.canSerial).to.eql('2100779')
+    })
+
+    it('should parse GTCML with a car model on GV310LAU', () => {
+      const raw =
+        '+RESP:GTCML,6E1203,866775051508042,GV310LAU,1,Citroen Berlingo (08-),1,,,20220630054310,0021$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.alarm).to.eql({
+        type: 'GTCML',
+        modelId: 1,
+        modelName: 'Citroen Berlingo (08-)',
+        isClass: false,
+        syncStatus: 1,
+        message: 'CAN100 sincronizado con el vehículo'
+      })
+      expect(data.datetime).to.eql(new Date('2022-06-30T05:43:10Z'))
+    })
+
+    it('should flag GTCML sync as a class id', () => {
+      const raw =
+        '+RESP:GTCML,8020040803,866314060179445,GV58LAU,12,sync,1,,,20231220131924,0021$'
+      const data = queclink.parse(Buffer.from(raw))
+      expect(data.alarm.modelId).to.eql(12)
+      expect(data.alarm.modelName).to.eql('sync')
+      expect(data.alarm.isClass).to.eql(true)
+    })
+
+    it('should parse GTCML with empty model and a car name with commas', () => {
+      const empty = queclink.parse(
+        Buffer.from(
+          '+RESP:GTCML,8020040803,866314060179445,GV58LAU,,,2,,,20231220131924,0021$'
+        )
+      )
+      expect(empty.alarm).to.eql({
+        type: 'GTCML',
+        modelId: null,
+        modelName: null,
+        isClass: false,
+        syncStatus: 2,
+        message: 'El CAN100 no está bien conectado al bus CAN'
+      })
+      const commas = queclink.parse(
+        Buffer.from(
+          '+RESP:GTCML,6E1203,866775051508042,GV310LAU,345,Ford Ranger 2.2, 3.2 (11-),1,,,20220630054310,0021$'
+        )
+      )
+      expect(commas.alarm.modelName).to.eql('Ford Ranger 2.2, 3.2 (11-)')
+      expect(commas.alarm.syncStatus).to.eql(1)
+    })
+
     it('should parse the +ACK:GTCFU with its serial', () => {
       const raw =
         '+ACK:GTCFU,8020040803,866314060873492,GV58LAU,00A1,20250317032357,0098$'

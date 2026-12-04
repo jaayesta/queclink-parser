@@ -3500,9 +3500,11 @@ const parse = raw => {
     command[1] === 'GTUPD' ||
     command[1] === 'GTEUD' ||
     command[1] === 'GTCFU' ||
-    command[1] === 'GTCVN'
+    command[1] === 'GTCVN' ||
+    command[1] === 'GTCSN' ||
+    command[1] === 'GTCML'
   ) {
-    // Firmware update (FOTA) status and CAN100 version. No GNSS data:
+    // Firmware update (FOTA) status and CAN100 info. No GNSS data:
     // datetime is the send time
     data = Object.assign(data, {
       alarm: utils.getAlarm(command[1], raw.toString()),
