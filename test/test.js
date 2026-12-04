@@ -1703,7 +1703,7 @@ describe('queclink-parzer', () => {
       })
     })
 
-    it('should parse GTVER on GV300W (format not confirmed: same as GV75W without MCU)', () => {
+    it('should parse GTVER on GV300W without MCU version', () => {
       const data = queclink.parse(
         Buffer.from(
           '+RESP:GTVER,270802,862170013895931,,GV300W,0A0A,0101,20160407094253,0628$'
@@ -1739,7 +1739,6 @@ describe('queclink-parzer', () => {
     })
 
     it('should parse a real GTVER from GV300W', () => {
-      // It carries a third version (0800) after the hardware, not read yet
       const data = queclink.parse(
         Buffer.from(
           '+RESP:GTVER,271102,863457051608691,gv300w,GV300W,1303,010B,0800,20261204193258,9392$'
@@ -1748,6 +1747,12 @@ describe('queclink-parzer', () => {
       expect(data.device).to.eql('Queclink-GV300W')
       expect(data.alarm.firmware.name).to.eql('19.03')
       expect(data.alarm.hardware.name).to.eql('1.11')
+      expect(data.alarm.mcu).to.eql({
+        raw: '0800',
+        major: 8,
+        minor: 0,
+        name: '8.00'
+      })
       expect(data.alarm.message).to.eql('FW: 19.03 - HW: 1.11')
     })
 

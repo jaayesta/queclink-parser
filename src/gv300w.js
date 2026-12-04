@@ -1592,9 +1592,12 @@ const parse = raw => {
       hourmeter: null
     })
   } else if (command[1] === 'GTVER') {
-    // Device Type, Software Version, Hardware Version
+    // Device Type, Software Version, Hardware Version, MCU Version (as in
+    // the GV75W; seen on real units). A frame without MCU has 9 fields
+    const versions = [parsedData[5], parsedData[6]]
+    if (parsedData.length >= 10) versions.push(parsedData[7])
     data = Object.assign(data, {
-      alarm: utils.getAlarm(command[1], [parsedData[5], parsedData[6]])
+      alarm: utils.getAlarm(command[1], versions)
     })
   } else {
     data = Object.assign(data, {
