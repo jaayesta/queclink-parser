@@ -1,5 +1,27 @@
 #### 1.9.43 (2026-12-04)
 
+##### Chores
+
+* **deps:**  resuelve los hallazgos de npm audit (cross-spawn, minimatch y glob) en dependencias de desarrollo. ([f0b4d56b](https://github.com/jaayesta/queclink-parser/commit/f0b4d56b28f581115a10cc3ac241f9e5a368e5fb))
+
+##### New Features
+
+* **versiones:**
+  *  protocolVersion con major, minor y name; version no cambia. ([7b28020a](https://github.com/jaayesta/queclink-parser/commit/7b28020a103c0b1074b66237e907ef1b4887b09f))
+  *  GTATI en GV310LAU, GV58LAU y GV57CG; GTVER en GV75W y GV300W; versiones con major, minor y name. ([eedce1be](https://github.com/jaayesta/queclink-parser/commit/eedce1beef2ddba72616913c95461bfd9800a731))
+* **can100:**
+  *  GTCSN y GTCML en GV310LAU y GV58LAU. ([67f69e70](https://github.com/jaayesta/queclink-parser/commit/67f69e709fc40fd1792b27928ae46efbad621079))
+  *  GTCFU y GTCVN en GV310LAU y GV58LAU. ([f0da989f](https://github.com/jaayesta/queclink-parser/commit/f0da989f27bb7b7a6cffd41cf21db83c508ad0a6))
+* **fota:**  GTUPD y GTEUD en GV310LAU, GV58LAU, GV30CAU y GV57CG. ([8dafee4f](https://github.com/jaayesta/queclink-parser/commit/8dafee4f1fe45f2853dd442989e85282f53bc507))
+
+##### Tests
+
+* **can100:**
+  *  trama real de GTCVN con versión vacía. ([52396fb0](https://github.com/jaayesta/queclink-parser/commit/52396fb02222f9e2098b5705e171299c91a2d7e6))
+  *  tramas reales de GTCML y GTCSN; texto de GTCML para lecturas sin estado de sincronización. ([998bfc13](https://github.com/jaayesta/queclink-parser/commit/998bfc137cfa9aa6a817696ff20d859b034da662))
+
+#### 1.9.43 (2026-12-04)
+
 ##### New Features
 
 * **versiones:**
