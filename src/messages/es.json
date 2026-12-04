@@ -313,6 +313,9 @@
   "GTCSN": "Número de serie del CAN100: data",
   "GTCML": {
     "default": "Modelo de vehículo del CAN100",
+    "model": "Modelo de vehículo del CAN100: data",
+    "syncClass": "Clase de vehículo del CAN100 por sincronización automática: data",
+    "noModel": "El CAN100 no ha obtenido un modelo de vehículo",
     "1": "CAN100 sincronizado con el vehículo",
     "2": "El CAN100 no está bien conectado al bus CAN",
     "3": "El firmware del CAN100 no soporta este vehículo",

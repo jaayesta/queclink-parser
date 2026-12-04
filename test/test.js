@@ -1495,6 +1495,99 @@ describe('queclink-parzer', () => {
       expect(commas.alarm.syncStatus).to.eql(1)
     })
 
+    it('should parse real GTCML reads from a CCTI fleet (GV310LAU)', () => {
+      const cls = queclink.parse(
+        Buffer.from(
+          '+RESP:GTCML,6E0E00,868589060800920,,31,sync,,,,20261203224233,3B95$'
+        )
+      )
+      expect(cls.device).to.eql('Queclink-GV310LAU')
+      expect(cls.alarm).to.eql({
+        type: 'GTCML',
+        modelId: 31,
+        modelName: 'sync',
+        isClass: true,
+        syncStatus: null,
+        message:
+          'Clase de vehículo del CAN100 por sincronización automática: 31'
+      })
+      expect(cls.datetime).to.eql(new Date('2026-12-03T22:42:33Z'))
+
+      const oldProtocol = queclink.parse(
+        Buffer.from(
+          '+RESP:GTCML,6E0C03,868589060369470,,1,sync,,,,20261203224239,1C95$'
+        )
+      )
+      expect(oldProtocol.device).to.eql('Queclink-GV310LAU')
+      expect(oldProtocol.alarm.modelId).to.eql(1)
+      expect(oldProtocol.alarm.isClass).to.eql(true)
+
+      const noModel = queclink.parse(
+        Buffer.from(
+          '+RESP:GTCML,6E0E00,868589060808006,,0,,,,,20261203224213,C2ED$'
+        )
+      )
+      expect(noModel.alarm).to.eql({
+        type: 'GTCML',
+        modelId: 0,
+        modelName: null,
+        isClass: false,
+        syncStatus: null,
+        message: 'El CAN100 no ha obtenido un modelo de vehículo'
+      })
+    })
+
+    it('should parse real GTCML resync answers from a CCTI fleet (GV310LAU)', () => {
+      const off = queclink.parse(
+        Buffer.from(
+          '+RESP:GTCML,6E0E00,868589060811083,,,,2,,,20261203231919,9383$'
+        )
+      )
+      expect(off.alarm).to.eql({
+        type: 'GTCML',
+        modelId: null,
+        modelName: null,
+        isClass: false,
+        syncStatus: 2,
+        message: 'El CAN100 no está bien conectado al bus CAN'
+      })
+      const ok = queclink.parse(
+        Buffer.from(
+          '+RESP:GTCML,6E0E00,868589060820845,,,,1,,,20261203232201,937D$'
+        )
+      )
+      expect(ok.alarm.syncStatus).to.eql(1)
+      expect(ok.alarm.modelId).to.eql(null)
+      expect(ok.alarm.message).to.eql('CAN100 sincronizado con el vehículo')
+    })
+
+    it('should parse real GTCSN answers from a CCTI fleet (GV310LAU)', () => {
+      const a = queclink.parse(
+        Buffer.from(
+          '+RESP:GTCSN,6E0E00,868589060800920,,3209076,,,,,20261203224227,3B93$'
+        )
+      )
+      expect(a.device).to.eql('Queclink-GV310LAU')
+      expect(a.alarm.canSerial).to.eql('3209076')
+      expect(a.datetime).to.eql(new Date('2026-12-03T22:42:27Z'))
+      const b = queclink.parse(
+        Buffer.from(
+          '+RESP:GTCSN,6E0C03,868589060369470,,3200746,,,,,20261203224230,1C93$'
+        )
+      )
+      expect(b.alarm.canSerial).to.eql('3200746')
+      const empty = queclink.parse(
+        Buffer.from(
+          '+RESP:GTCSN,6E0E00,868589060808006,,,,,,,20261203224157,C2E6$'
+        )
+      )
+      expect(empty.alarm).to.eql({
+        type: 'GTCSN',
+        canSerial: null,
+        message: 'Número de serie del CAN100'
+      })
+    })
+
     it('should parse the +ACK:GTCFU with its serial', () => {
       const raw =
         '+ACK:GTCFU,8020040803,866314060873492,GV58LAU,00A1,20250317032357,0098$'

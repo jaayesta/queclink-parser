@@ -2294,6 +2294,23 @@ const getFotaCode = (raw, texts) => {
   }
 }
 
+/*
+  Message of GTCML. A resync (AT+GTRTO 22,2) answers only the Sync Status;
+  a read (22,0) answers the Car Model ID and Car Name with no Sync Status.
+*/
+const getCanModelMessage = (texts, modelId, modelName, syncStatus) => {
+  if (texts[syncStatus]) return texts[syncStatus]
+  if (modelId === '0') return texts.noModel
+  if (modelId === '') return texts.default
+  if (modelName.trim().toLowerCase() === 'sync') {
+    return texts.syncClass.replace('data', modelId)
+  }
+  return texts.model.replace(
+    'data',
+    modelName !== '' ? `${modelId} ${modelName}` : modelId
+  )
+}
+
 const getAlarm = (command, report, extra = false) => {
   const messages = langs.es
   if (
@@ -2856,7 +2873,12 @@ const getAlarm = (command, report, extra = false) => {
       modelName: modelName !== '' ? modelName : null,
       isClass: modelName.trim().toLowerCase() === 'sync',
       syncStatus: syncStatus !== '' ? parseInt(syncStatus, 10) : null,
-      message: messages[command][syncStatus] || messages[command].default
+      message: getCanModelMessage(
+        messages[command],
+        modelId,
+        modelName,
+        syncStatus
+      )
     }
   } else if (command === 'GTSCS') {
     /*
