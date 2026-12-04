@@ -1419,6 +1419,21 @@ describe('queclink-parzer', () => {
       expect(data.datetime).to.eql(new Date('2015-03-23T01:38:41Z'))
     })
 
+    it('should parse a real GTCVN with empty version (GV310LAU 14.00, CCTI)', () => {
+      const data = queclink.parse(
+        Buffer.from(
+          '+RESP:GTCVN,6E0E00,868589061097682,,,,,,,20261204114322,945A$'
+        )
+      )
+      expect(data.device).to.eql('Queclink-GV310LAU')
+      expect(data.alarm).to.eql({
+        type: 'GTCVN',
+        canVersion: null,
+        message: 'Versión del CAN100'
+      })
+      expect(data.datetime).to.eql(new Date('2026-12-04T11:43:22Z'))
+    })
+
     it('should parse GTCVN on GV58LAU', () => {
       const raw =
         '+RESP:GTCVN,8020040803,866314060000187,GV58LAU-2,2.3.12,,,,,20231208112028,A1BC$'
