@@ -2477,6 +2477,40 @@ describe('queclink-parzer', () => {
           .message
       ).to.eql('Dispositivo reiniciado por comando remoto')
     })
+    it('should tell GTPNR from GTPFR with the same reason via event', () => {
+      const models = [
+        ['6E0D02', '868589061360379'], // GV310LAU
+        ['802004', '862524060204001'], // GV58LAU
+        ['270E03', '862193020236001'], // GV300W
+        ['740100', '862193020236002'], // GV350CEU
+        ['802006', '862193020236003'], // GV57CG
+        ['80201C0200', '866714080281149'] // GV30CAU
+      ]
+      for (const [protocol, imei] of models) {
+        for (const head of ['+RESP', '+BUFF']) {
+          const on = alarm(
+            `${head}:GTPNR,${protocol},${imei},,1,,,,,20261007074054,39C5$`
+          )
+          expect(on).to.include({
+            type: 'Power_Reason',
+            event: 'Power_On',
+            status: true,
+            reason: '1',
+            message: 'Dispositivo reiniciado por Actualización de Firmware'
+          })
+          const off = alarm(
+            `${head}:GTPFR,${protocol},${imei},,1,,,,,20261007074054,39C5$`
+          )
+          expect(off).to.include({
+            type: 'Power_Reason',
+            event: 'Power_Off',
+            status: false,
+            reason: '1',
+            message: 'Dispositivo apagado por batería baja'
+          })
+        }
+      }
+    })
     it('should include the jamming network on GTJDS', () => {
       expect(
         alarm(

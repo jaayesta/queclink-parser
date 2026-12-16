@@ -2571,8 +2571,13 @@ const getAlarm = (command, report, extra = false) => {
   } else if (command === 'GTPFA') {
     return { type: 'Power', status: false, message: messages[command] }
   } else if (command === 'GTPNR' || command === 'GTPFR') {
+    // GTPNR (power on) and GTPFR (power off) share type and reason codes,
+    // and the same code means different things in each ('1' is a firmware
+    // update reboot in GTPNR but a low battery shutdown in GTPFR), so `event`
+    // names which one it was without having to read the raw.
     return {
       type: 'Power_Reason',
+      event: command === 'GTPNR' ? 'Power_On' : 'Power_Off',
       status: command === 'GTPNR',
       dailyWakeup: report === '09' || false,
       reason: report,
