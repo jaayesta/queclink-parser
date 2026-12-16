@@ -428,6 +428,42 @@ describe('queclink-parzer', () => {
   })
 
   describe('parseCommand', () => {
+    describe('read_firmware_version', () => {
+      const read = protocolVersion =>
+        queclink.parseCommand({
+          instruction: 'read_firmware_version',
+          protocolVersion,
+          password: 'pwd123',
+          serial: 4112
+        })
+      it('should read the ATI of GV310LAU', () => {
+        expect(read('6E0E00')).to.eql('AT+GTRTO=pwd123,1C,001C1331,0,,,,1010$')
+      })
+      it('should read the ATI of GV58LAU', () => {
+        expect(read('8020040B02')).to.eql(
+          'AT+GTRTO=pwd123,1C,001C1031,0,,,,1010$'
+        )
+      })
+      it('should read the ATI of GV30CAU with both headers', () => {
+        for (const header of ['8020210302', '80201C0200']) {
+          expect(read(header)).to.eql('AT+GTRTO=pwd123,1C,00181001,0,,,,1010$')
+        }
+      })
+      it('should read the version of GV75W with GTRTO 8', () => {
+        expect(read('410800')).to.eql('AT+GTRTO=pwd123,8,,,,,,1010$')
+      })
+      it('should give an empty command for models without a defined read', () => {
+        expect(read('270E03')).to.eql('') // GV300W
+        expect(read('8020060100')).to.eql('') // GV57CG
+        expect(read('740100')).to.eql('') // GV350CEU
+      })
+      it('should give an empty command for an unknown or missing header', () => {
+        expect(read('FF0100')).to.eql('')
+        expect(read('')).to.eql('')
+        expect(read(undefined)).to.eql('')
+        expect(read({ raw: '6E0E00' })).to.eql('')
+      })
+    })
     it('should return raw di on command GV serie', () => {
       const data = {
         password: '101010',

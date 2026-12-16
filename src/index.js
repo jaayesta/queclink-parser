@@ -262,6 +262,33 @@ const getNackCommand = (raw, lang) => {
 }
 
 /*
+  Firmware version reading per model. The model comes from the protocol
+  version of the report header (e.g. '6E0E00'), not from the password nor
+  the vehicle's registered model, which may be wrong.
+  - 1C: AT+GTRTO Read ATI with the ATI mask of each model (answers GTATI).
+  - 8: AT+GTRTO Read version (answers GTVER), for models without 1C.
+  Models not listed (GV300W and GV57CG until their protocols are approved)
+  get '', as does a missing or unknown header: parseCommand gives '' for
+  what it does not know, and the parser service sends nothing then.
+*/
+const firmwareVersionReads = {
+  GV310LAU: (password, serialId) =>
+    `AT+GTRTO=${password},1C,001C1331,0,,,,${serialId}$`,
+  GV58LAU: (password, serialId) =>
+    `AT+GTRTO=${password},1C,001C1031,0,,,,${serialId}$`,
+  GV30CAU: (password, serialId) =>
+    `AT+GTRTO=${password},1C,00181001,0,,,,${serialId}$`,
+  GV75W: (password, serialId) => `AT+GTRTO=${password},8,,,,,,${serialId}$`
+}
+
+const getFirmwareVersionCommand = (protocolVersion, password, serialId) => {
+  if (typeof protocolVersion !== 'string' || protocolVersion === '') return ''
+  const { deviceType } = utils.getProtocolVersion(protocolVersion.toUpperCase())
+  const read = deviceType && firmwareVersionReads[deviceType]
+  return read ? read(password, serialId) : ''
+}
+
+/*
   Parses the Websocket command into Queclink Command
 */
 const parseCommand = data => {
@@ -403,6 +430,12 @@ const parseCommand = data => {
     const minTemp2 = data.minTemp2 || 0
     const maxTemp2 = data.maxTemp2 || 0
     command = `AT+GTDAT=${password},2,,>CMD3005,${interval},${maxTemp1},${minTemp1},${maxTemp2},${minTemp2}<,0,,,,${serialId}$`
+  } else if (data.instruction === 'read_firmware_version') {
+    command = getFirmwareVersionCommand(
+      data.protocolVersion,
+      password,
+      serialId
+    )
   } else if (data.instruction === 'get_current_position') {
     // Request current position
     if (password === 'gl533cg#') {
