@@ -2615,4 +2615,79 @@ describe('queclink-parzer', () => {
       ])
     })
   })
+  describe('GV75CG (protocol 7.04 examples)', () => {
+    const parse = raw => queclink.parse(Buffer.from(raw))
+    it('should detect the GV75CG from the header', () => {
+      const data = parse(
+        '+RESP:GTFRI,8020140500,864696060004173,GV75CG,11985,10,1,1,0.0,0,118.5,117.129306,31.839197,20230808033438,0460,0001,DF5C,05FE6667,03,15,0,123.5,00123:04:44,,,,100,210000,,,,20230808033438,01B3$'
+      )
+      expect(data.device).to.eql('Queclink-GV75CG')
+      expect(data.protocolVersion).to.eql({
+        raw: '8020140500',
+        deviceType: 'GV75CG',
+        version: '5.0',
+        major: 5,
+        minor: 0,
+        name: '5.00'
+      })
+    })
+    it('should parse GTFRI', () => {
+      const data = parse(
+        '+RESP:GTFRI,8020140500,864696060004173,GV75CG,11985,10,1,1,0.0,0,118.5,117.129306,31.839197,20230808033438,0460,0001,DF5C,05FE6667,03,15,0,123.5,00123:04:44,,,,100,210000,,,,20230808033438,01B3$'
+      )
+      expect(data.alarm).to.eql({ type: 'Gps' })
+      expect(data.loc.coordinates).to.eql([117.129306, 31.839197])
+      expect(data.datetime).to.eql(new Date('2023-08-08T03:34:38Z'))
+      expect(data.voltage).to.eql({ battery: 100, inputCharge: 11.985 })
+      expect(data.satellites).to.eql(15)
+      expect(data.odometer).to.eql(123.5)
+      expect(data.hourmeter).to.be.closeTo(123.0789, 0.001)
+      expect(data.status.raw).to.eql('210000')
+      expect(data.status.input).to.eql({ 1: false, 2: false })
+      expect(data.status.output).to.eql({ 1: false, 2: false, 3: false })
+    })
+    it('should parse GTIGN with ignition on in the device status', () => {
+      const data = parse(
+        '+RESP:GTIGN,8020140500,135790246811220,GV75CG,1200,0,4.3,92,70.0,121.354335,31.222073,20230214013254,0460,0000,18d8,6141,05,1,220100,12345:12:34,2000.0,20230214093254,11F0$'
+      )
+      expect(data.alarm).to.include({ type: 'DI', number: 1, status: true })
+      expect(data.datetime).to.eql(new Date('2023-02-14T01:32:54Z'))
+      expect(data.status.input).to.eql({ 1: true, 2: false })
+      expect(data.odometer).to.eql(2000)
+      expect(data.hourmeter).to.be.closeTo(12345.2094, 0.001)
+    })
+    it('should parse GTINF', () => {
+      const data = parse(
+        '+RESP:GTINF,8020140500,135790246811220,GV75CG,16,898600810906F8048812,16,0,1,12000,3,4.40,0,0,0,,20230214013254,,,,,0000,0001,+0800,0,20230214093254,11F0$'
+      )
+      expect(data.alarm).to.eql({ type: 'General_Info_Report' })
+      expect(data.gsmInfo.SIM_ICC).to.eql('898600810906F8048812')
+      expect(data.gsmInfo.networkType).to.eql('LTE')
+      expect(data.voltage.inputCharge).to.eql(12)
+      expect(data.status.output).to.eql({ 1: true, 2: false, 3: false })
+    })
+    it('should parse GTDOS', () => {
+      const data = parse(
+        '+RESP:GTDOS,8020140500,867488060673364,GV75CG,1,2,1,0.0,0,99.8,117.129228,31.839323,20230616080921,0460,0001,DF5C,05FE6667,05,1,220100,20230616080922,40CE$'
+      )
+      expect(data.alarm).to.include({ type: 'DO', number: 1 })
+      expect(data.loc.coordinates).to.eql([117.129228, 31.839323])
+    })
+    it('should parse GTERI position and device status', () => {
+      const data = parse(
+        '+RESP:GTERI,8020140500,864696060004173,GV75CG,00000100,,10,1,1,0.0,0,115.8,117.129356,31.839248,20230808061540,0460,0001,DF5C,05FE6667,03,15,4,4.0,0000102:34:33,,,,100,210000,5,1,0,06,12,0,001A42A2,0617,TMPS,08351B00043C,1,26,65,20231030085704,20231030085704,0017$'
+      )
+      expect(data.loc.coordinates).to.eql([117.129356, 31.839248])
+      expect(data.satellites).to.eql(15)
+      expect(data.odometer).to.eql(4)
+      expect(data.voltage.battery).to.eql(100)
+      expect(data.status.raw).to.eql('210000')
+    })
+    it('should parse firmware update reports (GTUPD)', () => {
+      const data = parse(
+        '+RESP:GTUPD,8020140500,135790246811220,GV75CG,100,,20090101000000,11F0$'
+      )
+      expect(data.alarm).to.include({ type: 'GTUPD', code: '100', stage: 1 })
+    })
+  })
 })

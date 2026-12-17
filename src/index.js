@@ -16,6 +16,7 @@ const gv50p = require('./gv50p.js')
 const gv310lau = require('./gv310lau.js')
 const gv350ceu = require('./gv350ceu.js')
 const gv58lau = require('./gv58lau.js')
+const gv75cg = require('./gv75cg.js')
 const gv57cg = require('./gv57cg.js')
 const gl533cg = require('./gl533cg.js')
 const gv30cau = require('./gv30cau.js')
@@ -144,6 +145,8 @@ const parse = (raw, options) => {
       result = gv58lau.parse(raw.toString())
     } else if (device === 'GV57CG') {
       result = gv57cg.parse(raw.toString())
+    } else if (device === 'GV75CG') {
+      result = gv75cg.parse(raw.toString())
     } else if (device === 'GV75W') {
       result = gv75w.parse(raw.toString())
     } else if (device === 'GV300') {

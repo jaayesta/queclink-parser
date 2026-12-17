@@ -66,6 +66,7 @@ const devices = {
   74: 'GV350CEU',
   802004: 'GV58LAU',
   802006: 'GV57CG',
+  802014: 'GV75CG',
   C301: 'GL533CG',
   802021: 'GV30CAU',
   '80201C': 'GV30CAU'
@@ -425,7 +426,9 @@ const getProtocolVersion = protocol => {
   // 4 hex characters of the version (major, minor). GL533CG has none
   let versionHex = null
   if (
-    ['802004', '802006', '802021', '80201C'].includes(protocol.substring(0, 6))
+    ['802004', '802006', '802014', '802021', '80201C'].includes(
+      protocol.substring(0, 6)
+    )
   ) {
     deviceType = Object.hasOwn(devices, protocol.substring(0, 6))
       ? devices[protocol.substring(0, 6)]
@@ -2469,6 +2472,7 @@ const getAlarm = (command, report, extra = false) => {
         'gv300w',
         'gv310lau',
         'gv58lau',
+        'gv75cg',
         'gv30cau',
         'gv75w',
         'GMT100'
@@ -2740,7 +2744,7 @@ const getAlarm = (command, report, extra = false) => {
     const driverID = report.split(',')[0] !== null ? report.split(',')[0] : null
     // GV310LAU/GV58LAU: ID Report Type 0 = IDA deshabilitado, 1 = autorizado,
     // 2 = logout, 3 = no autorizado
-    const idaMessages = ['gv310lau', 'gv58lau'].includes(extra)
+    const idaMessages = ['gv310lau', 'gv58lau', 'gv75cg'].includes(extra)
       ? messages.GTIDA_V2
       : messages[command]
     return {
@@ -3094,7 +3098,10 @@ const getAlarm = (command, report, extra = false) => {
         temperature,
         message: messages[command][report].replace('()', `(${temperature}°C)`)
       }
-    } else if (report === '20' || (report === '04' && extra[3] === 'GV58LAU')) {
+    } else if (
+      report === '20' ||
+      (report === '04' && ['GV58LAU', 'GV75CG'].includes(extra[3]))
+    ) {
       // Button pressed
       const number = parseInt(extra[0])
       const voltage = extra[1].batteryLevel ? extra[1].batteryLevel : null
