@@ -1,3 +1,12 @@
+### 1.11.0 (2026-12-17)
+
+##### New Features
+
+* **command:**
+  *  read_firmware_version para el GV75CG (1C, máscara 00181031) ([664d11bc](https://github.com/jaayesta/queclink-parser/commit/664d11bc48df0a35ce738b7bb67c2b9c730749cd))
+  *  read_firmware_version también para GV57CG (1C, 00181001) y GV300W (GTRTO 8) ([bc950996](https://github.com/jaayesta/queclink-parser/commit/bc950996ad27dfa320e2745252dae626165a0a2d))
+* **gv75cg:**  soporte para el GV75CG (protocolo 7.04) ([ca4013f1](https://github.com/jaayesta/queclink-parser/commit/ca4013f1e4759848f4a1c0aa3bf3d9ed4b0fdb4b))
+
 ### 1.10.0 (2026-12-17)
 
 ##### New Features
