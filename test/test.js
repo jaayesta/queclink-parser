@@ -449,13 +449,20 @@ describe('queclink-parzer', () => {
           expect(read(header)).to.eql('AT+GTRTO=pwd123,1C,00181001,0,,,,1010$')
         }
       })
+      it('should read the ATI of GV57CG', () => {
+        expect(read('8020060402')).to.eql(
+          'AT+GTRTO=pwd123,1C,00181001,0,,,,1010$'
+        )
+      })
+      it('should read the version of GV300W with GTRTO 8', () => {
+        expect(read('271102')).to.eql('AT+GTRTO=pwd123,8,,,,,,1010$')
+      })
       it('should read the version of GV75W with GTRTO 8', () => {
         expect(read('410800')).to.eql('AT+GTRTO=pwd123,8,,,,,,1010$')
       })
       it('should give an empty command for models without a defined read', () => {
-        expect(read('270E03')).to.eql('') // GV300W
-        expect(read('8020060100')).to.eql('') // GV57CG
         expect(read('740100')).to.eql('') // GV350CEU
+        expect(read('C3010100')).to.eql('') // GL533CG
       })
       it('should give an empty command for an unknown or missing header', () => {
         expect(read('FF0100')).to.eql('')
