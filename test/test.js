@@ -449,6 +449,11 @@ describe('queclink-parzer', () => {
           expect(read(header)).to.eql('AT+GTRTO=pwd123,1C,00181001,0,,,,1010$')
         }
       })
+      it('should read the ATI of GV75CG', () => {
+        expect(read('8020140704')).to.eql(
+          'AT+GTRTO=pwd123,1C,00181031,0,,,,1010$'
+        )
+      })
       it('should read the ATI of GV57CG', () => {
         expect(read('8020060402')).to.eql(
           'AT+GTRTO=pwd123,1C,00181001,0,,,,1010$'
@@ -2682,6 +2687,17 @@ describe('queclink-parzer', () => {
       expect(data.odometer).to.eql(4)
       expect(data.voltage.battery).to.eql(100)
       expect(data.status.raw).to.eql('210000')
+    })
+    it('should parse GTATI', () => {
+      const data = parse(
+        '+RESP:GTATI,8020140500,866314060228424,GV75CG,001C1331,0313,0103,0300,0103,0110,0104,EFBA,44,866314060228424,20230713204319,056D$'
+      )
+      expect(data.alarm).to.include({ type: 'GTATI', status: 'CONFIG' })
+      expect(data.alarm.firmwareVersion).to.eql('0313')
+      expect(data.alarm.hardwareVersion.name).to.eql('1.03')
+      expect(data.alarm.message).to.eql(
+        'Versiones del equipo: FW: 3.19 - HW: 1.03'
+      )
     })
     it('should parse firmware update reports (GTUPD)', () => {
       const data = parse(

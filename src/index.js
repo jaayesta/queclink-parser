@@ -270,10 +270,10 @@ const getNackCommand = (raw, lang) => {
   the vehicle's registered model, which may be wrong.
   - 1C: AT+GTRTO Read ATI with the ATI mask of each model (answers GTATI).
   - 8: AT+GTRTO Read version (answers GTVER), for models without 1C.
-  Sources: GV310LAU 14.00, GV58LAU 11.02, GV30CAU 3.02, GV57CG 4.02 (1C);
-  GV75W 8.00 and GV300W 17.02 (8). Other models get '', as does a missing
-  or unknown header: parseCommand gives '' for what it does not know, and
-  the parser service sends nothing then.
+  Sources: GV310LAU 14.00, GV58LAU 11.02, GV30CAU 3.02, GV57CG 4.02 and
+  GV75CG 7.04 (1C); GV75W 8.00 and GV300W 17.02 (8). Other models get '',
+  as does a missing or unknown header: parseCommand gives '' for what it
+  does not know, and the parser service sends nothing then.
 */
 const firmwareVersionReads = {
   GV310LAU: (password, serialId) =>
@@ -284,6 +284,9 @@ const firmwareVersionReads = {
     `AT+GTRTO=${password},1C,00181001,0,,,,${serialId}$`,
   GV57CG: (password, serialId) =>
     `AT+GTRTO=${password},1C,00181001,0,,,,${serialId}$`,
+  // FW, BT FW, BT boot, HW, Sensor ID and IMEI: no MCU nor Flash ID bits
+  GV75CG: (password, serialId) =>
+    `AT+GTRTO=${password},1C,00181031,0,,,,${serialId}$`,
   GV75W: (password, serialId) => `AT+GTRTO=${password},8,,,,,,${serialId}$`,
   GV300W: (password, serialId) => `AT+GTRTO=${password},8,,,,,,${serialId}$`
 }
