@@ -1,3 +1,10 @@
+### 1.10.0 (2026-12-17)
+
+##### New Features
+
+* **command:**  read_firmware_version arma la lectura de versión según el modelo de la cabecera ([4c293d47](https://github.com/jaayesta/queclink-parser/commit/4c293d473bf07302ece70f57dfa6392af475d341))
+* **alarm:**  Power_Reason indica en `event` si fue GTPNR (Power_On) o GTPFR (Power_Off) ([023fe622](https://github.com/jaayesta/queclink-parser/commit/023fe622387c1233596854dcdfc8616cce878caa))
+
 #### 1.9.44 (2026-12-04)
 
 ##### Bug Fixes
